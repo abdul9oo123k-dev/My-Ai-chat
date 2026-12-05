@@ -27,7 +27,7 @@
       --border: #e4e6eb;
       --incoming: #e4e6eb;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100dvh; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
     .app { display: flex; flex-direction: column; height: 100dvh; max-width: 600px; margin: 0 auto; background: var(--bg); position: relative; }
 
@@ -37,45 +37,82 @@
       padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
       z-index: 10;
     }
-    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .active-dot {
       position: absolute; bottom: 0; right: 0; width: 12px; height: 12px;
       background: #31a24c; border: 2px solid var(--surface); border-radius: 50%;
     }
-    .name-box h1 { font-size: 16px; font-weight: 600; line-height: 1.2; }
+    .name-box h1 { font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name-box p { font-size: 12px; color: var(--subtext); }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .icon-btn {
-      background: none; border: none; color: var(--accent); font-size: 20px;
+      background: none; border: none; color: var(--accent); font-size: 19px;
       cursor: pointer; padding: 6px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
     }
     .icon-btn:active { background: var(--surface-2); }
+    .icon-btn.muted { opacity: 0.45; }
 
-    /* Messages */
+    /* Chat Box */
     .chat-box {
-      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+      flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px;
       scroll-behavior: smooth;
     }
-    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 82%; position: relative; }
-    .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
-    .msg-row.bot { align-self: flex-start; }
-    .mini-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; overflow: hidden; }
-    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .bubble {
-      padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4;
-      word-wrap: break-word; white-space: pre-wrap; position: relative;
+    .msg-group { display: flex; flex-direction: column; max-width: 84%; position: relative; transition: transform 0.15s ease; }
+    .msg-group.user { align-self: flex-end; align-items: flex-end; }
+    .msg-group.bot { align-self: flex-start; align-items: flex-start; }
+    .msg-group.has-reaction { margin-bottom: 12px; }
+
+    /* Quoted Reply Above Bubble */
+    .reply-quote {
+      font-size: 12px; color: var(--subtext); background: var(--surface-2);
+      padding: 6px 10px; border-radius: 12px; margin-bottom: -6px; padding-bottom: 10px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      border-left: 3px solid var(--accent); opacity: 0.88;
     }
-    .msg-row.user .bubble {
+    .msg-group.bot .reply-quote { margin-left: 36px; }
+
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 100%; position: relative; }
+    .msg-group.user .msg-row { flex-direction: row-reverse; }
+    .mini-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; overflow: hidden; }
+    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .bubble-wrap { position: relative; max-width: 100%; }
+    .bubble {
+      padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.42;
+      word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-wrap;
+      cursor: pointer; user-select: none;
+    }
+    .msg-group.user .bubble {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #ffffff; border-bottom-right-radius: 4px;
     }
-    .msg-row.bot .bubble {
+    .msg-group.bot .bubble {
       background: var(--incoming); color: var(--text); border-bottom-left-radius: 4px;
     }
-    .seen-text { align-self: flex-end; font-size: 11px; color: var(--subtext); margin-top: -4px; padding-right: 4px; }
+
+    /* Reaction Badge */
+    .reaction-badge {
+      position: absolute; bottom: -12px; right: 8px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 1px 6px; font-size: 13px; line-height: 1.3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35); cursor: pointer; z-index: 2;
+    }
+    .msg-group.user .reaction-badge { right: auto; left: 8px; }
+
+    /* Small Voice Button beside bot bubble */
+    .msg-voice-btn {
+      background: var(--surface-2); border: none; color: var(--subtext);
+      width: 28px; height: 28px; border-radius: 50%; font-size: 13px;
+      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      align-self: center; opacity: 0.85;
+    }
+    .msg-voice-btn.speaking { background: var(--accent); color: #fff; opacity: 1; }
+
+    .seen-text { align-self: flex-end; font-size: 11px; color: var(--subtext); margin-top: -6px; padding-right: 4px; }
 
     /* Typing Indicator */
     .typing { display: none; align-items: center; gap: 4px; padding: 10px 14px; background: var(--incoming); border-radius: 18px; width: fit-content; margin: 0 0 8px 48px; }
@@ -84,19 +121,65 @@
     .typing span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1.1); } }
 
+    /* Reply Preview Bar */
+    .reply-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+    .reply-bar.show { display: flex; }
+    .reply-bar-info { min-width: 0; flex: 1; }
+    .reply-bar-title { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .reply-bar-text { font-size: 13px; color: var(--subtext); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     /* Input Bar */
     .input-bar {
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px;
       background: var(--surface); border-top: 1px solid var(--border);
     }
     .input-bar input {
       flex: 1; background: var(--surface-2); border: none; outline: none;
-      color: var(--text); padding: 11px 16px; border-radius: 22px; font-size: 15px;
+      color: var(--text); padding: 10px 15px; border-radius: 22px; font-size: 15px; min-width: 0;
     }
+    .mic-btn.listening { color: #ff3b5c; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
     .send-btn {
       background: var(--accent); color: #fff; border: none; width: 38px; height: 38px;
       border-radius: 50%; font-size: 16px; cursor: pointer; flex-shrink: 0;
     }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Message Action Sheet (Reactions + Reply) */
+    .sheet-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
+      align-items: flex-end; justify-content: center; z-index: 120; padding: 12px;
+    }
+    .sheet-modal.open { display: flex; }
+    .sheet-card {
+      width: 100%; max-width: 420px; background: var(--surface); border-radius: 20px;
+      padding: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px;
+      animation: slideUp 0.16s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-preview {
+      font-size: 13px; color: var(--subtext); background: var(--surface-2);
+      padding: 8px 12px; border-radius: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .reaction-bar { display: flex; justify-content: space-around; align-items: center; background: var(--surface-2); padding: 8px; border-radius: 30px; }
+    .react-emoji {
+      font-size: 26px; background: none; border: none; cursor: pointer;
+      padding: 4px 6px; border-radius: 50%; transition: transform 0.12s, background 0.12s;
+    }
+    .react-emoji:active { transform: scale(1.3); }
+    .react-emoji.active { background: rgba(0, 132, 255, 0.25); transform: scale(1.15); }
+    .sheet-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .sheet-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .sheet-btn span:first-child { font-size: 18px; }
+    .sheet-btn.danger { color: #ff4d6d; }
 
     /* God Mode Drawer */
     .modal {
@@ -110,15 +193,23 @@
     }
     .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .drawer h2 { font-size: 18px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; color: var(--subtext); font-weight: 600; text-transform: uppercase; display: flex; justify-content: space-between; }
-    .field input, .field textarea, .field select {
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; color: var(--subtext); font-weight: 600; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+    .field input[type="text"], .field input[type="password"], .field textarea, .field select {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 10px; border-radius: 10px; font-size: 14px; outline: none;
+      padding: 10px; border-radius: 10px; font-size: 14px; outline: none; width: 100%;
     }
     .field textarea { resize: vertical; min-height: 75px; }
-    .memory-box { min-height: 110px !important; font-size: 13px !important; line-height: 1.45; }
-    .hint { font-size: 11px; color: var(--subtext); }
+    .memory-box { min-height: 105px !important; font-size: 13px !important; line-height: 1.45; }
+    .hint { font-size: 11px; color: var(--subtext); line-height: 1.35; }
+    .status-msg { font-size: 12px; padding: 8px 10px; border-radius: 8px; display: none; word-break: break-word; }
+    .status-msg.ok { display: block; background: rgba(49,162,76,0.18); color: #5ce67a; }
+    .status-msg.err { display: block; background: rgba(224,36,94,0.18); color: #ff6b8b; }
+    .checkbox-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .checkbox-row span { font-size: 14px; }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input { flex: 1; accent-color: var(--accent); }
     .themes { display: flex; gap: 10px; }
     .theme-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
     .btn {
@@ -130,7 +221,7 @@
     .btn-danger { background: #e0245e; color: #fff; }
     .row-btns { display: flex; gap: 8px; }
     .row-btns .btn { flex: 1; font-size: 13px; padding: 10px 8px; }
-    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
   </style>
 </head>
 <body>
@@ -147,6 +238,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="voiceToggleBtn" class="icon-btn" onclick="toggleAutoVoice()" title="Auto Voice Reply">🔊</button>
         <button class="icon-btn" onclick="toggleLightMode()" title="Dark/Light">🌓</button>
         <button class="icon-btn" onclick="openSettings()" title="God Mode">ⓘ</button>
       </div>
@@ -155,15 +247,39 @@
     <div id="chatBox" class="chat-box"></div>
     <div id="typing" class="typing"><span></span><span></span><span></span></div>
 
+    <!-- Reply Preview Bar -->
+    <div id="replyBar" class="reply-bar">
+      <div class="reply-bar-info">
+        <div id="replyBarTitle" class="reply-bar-title">Replying to Aisha</div>
+        <div id="replyBarText" class="reply-bar-text"></div>
+      </div>
+      <button class="icon-btn" onclick="cancelReply()" title="Cancel Reply">✕</button>
+    </div>
+
     <div class="input-bar">
       <button class="icon-btn" onclick="sendHeart()" title="Send Heart">❤️</button>
+      <button id="micBtn" class="icon-btn mic-btn" onclick="toggleMic()" title="Voice Input">🎤</button>
       <input id="msgInput" type="text" placeholder="Message..." autocomplete="off" />
-      <button class="send-btn" onclick="sendMessage()">➤</button>
+      <button id="sendBtn" class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- Message Action Sheet (Reactions + Reply + Speak + Delete) -->
+  <div id="actionModal" class="sheet-modal" onclick="if(event.target===this) closeActionSheet()">
+    <div class="sheet-card">
+      <div id="actionPreview" class="sheet-preview"></div>
+      <div id="actionReactions" class="reaction-bar"></div>
+      <div class="sheet-actions">
+        <button class="sheet-btn" onclick="replySelectedMsg()"><span>↩️</span><span>Reply</span></button>
+        <button id="actionSpeakBtn" class="sheet-btn" onclick="speakSelectedMsg()"><span>🔊</span><span>Voice</span></button>
+        <button class="sheet-btn" onclick="copySelectedMsg()"><span>📋</span><span>Copy</span></button>
+        <button class="sheet-btn danger" onclick="deleteSelectedMsg()"><span>🗑️</span><span>Delete</span></button>
+      </div>
     </div>
   </div>
 
   <!-- God Mode Panel -->
-  <div id="settingsModal" class="modal">
+  <div id="settingsModal" class="modal" onclick="if(event.target===this) closeSettings()">
     <div class="drawer">
       <div class="drawer-header">
         <h2>⚡ God Mode Settings</h2>
@@ -178,7 +294,31 @@
       <div class="field">
         <label>🤖 Gemini Model Name</label>
         <input id="modelInput" type="text" placeholder="gemini-3.5-flash-lite" />
+        <button id="testApiBtn" class="btn btn-secondary" onclick="testApiConnection()">🔌 Test API Connection</button>
+        <div id="apiTestStatus" class="status-msg"></div>
       </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>🔊 Voice Reply Settings</label>
+        <label class="checkbox-row">
+          <span>Auto Voice Reply (Speak replies)</span>
+          <input id="autoVoiceCheck" type="checkbox" />
+        </label>
+        <select id="voiceSelect"></select>
+        <div class="range-row">
+          <span class="hint">Pitch: <b id="pitchVal">1.15</b></span>
+          <input id="pitchRange" type="range" min="0.7" max="1.6" step="0.05" value="1.15" oninput="document.getElementById('pitchVal').textContent=this.value" />
+        </div>
+        <div class="range-row">
+          <span class="hint">Speed: <b id="rateVal">1.00</b></span>
+          <input id="rateRange" type="range" min="0.7" max="1.4" step="0.05" value="1.00" oninput="document.getElementById('rateVal').textContent=this.value" />
+        </div>
+        <button class="btn btn-secondary" onclick="testVoice()">🔊 Test Voice</button>
+      </div>
+
+      <div class="divider"></div>
 
       <div class="field">
         <label>Bot Name</label>
@@ -218,8 +358,54 @@
           <span id="msgCountBadge" style="color:var(--accent)">0 msgs</span>
         </label>
         <textarea id="memoryInput" class="memory-box" placeholder="Important facts, stories, promises, and things she remembers about you will auto-save here..."></textarea>
-        <span class="hint">Auto-updates every 10 messages. You can also type anything here for her to remember forever.</span>
+        <span class="hint">Auto-updates every 10 messages. Tip: Tap any chat bubble to react or reply!</span>
         <button id="syncMemBtn" class="btn btn-secondary" onclick="summarizeMemory(true)">🧠 Update Memory Now</button>
+      </div>
+
+      <div class="field">
+        <label>Chat Theme</label>
+        <div class="themes">
+          <div class="theme-dot" style="background:#0084ff" onclick="setTheme('#0084ff','#0084ff')"></div>
+          <div class="theme-dot" style="background:linear-gradient(135deg,#ff416c,#ff4b2b)" onclick="setTheme('#ff416c','#ff4b2b')"></div>
+          <div class="theme-dot" style="background:linear-gradient(135deg,#a100ff,#ff0080)" onclick="setTheme('#a100ff','#ff0080')"></div>
+          <div class="theme-dot" style="background:linear-gradient(135deg,#00c853,#009688)" onclick="setTheme('#00c853','#009688')"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>⚡ Force Speak (Make her say anything)</label>
+        <input id="forceInput" type="text" placeholder="Type message for her to send..." />
+        <button class="btn btn-secondary" onclick="forceSpeak()">Send as Bot</button>
+      </div>
+
+      <div class="field">
+        <label>💾 Backup & Restore (Chat + Memory)</label>
+        <div class="row-btns">
+          <button class="btn btn-secondary" onclick="exportBackup()">Export Backup</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+
+      <div class="row-btns">
+        <button class="btn btn-secondary" onclick="clearChatOnly()">Clear Chat (Keep Memory)</button>
+        <button class="btn btn-danger" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const CONTEXT_LIMIT = 60;
+    const AUTO_MEMORY_STEP = 10;
+    const REACTIONS = ["❤️", "😂", "😮", "😢", "😡", "👍"];
+
+    const MOODS = {
+      sweet:ry" onclick="summarizeMemory(true)">🧠 Update Memory Now</button>
       </div>
 
       <div class="field">
